@@ -1,0 +1,174 @@
+{
+  "name": "Google Review Auto-Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "google-review",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2ebf8f1d-dcb2-42d1-8a7b-022f9ac36f15",
+      "name": "Webhook",
+      "webhookId": "70ac6ca9-c45b-466b-9a1d-802e05fd5153"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2c67c5f9-713c-481b-a90e-113b486f733b",
+              "leftValue": "={{ $json.body.rating }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "be25565b-d19a-4937-aff1-d25375f24380",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Du bist Assistent für einen Restaurantbesitzer. Schreibe eine professionelle, höfliche Antwort auf die folgende negative Google-Bewertung.\n\nRegeln:\n- Auf Deutsch, per Sie\n- Maximal 3 Sätze\n- Ton: verständnisvoll, lösungsorientiert, nicht defensiv\n- Keine Ausreden, keine Standardfloskeln\n- Sprich den Kunden mit Namen an\n- Gib nur die fertige Antwort aus, ohne Vorwort oder Erklärung\n\nBewertung von: {{ $json.body.author }}\nSterne: {{ $json.body.rating }}\nText: {{ $json.body.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        416,
+        -96
+      ],
+      "id": "1c7252c7-9955-47f3-ad6f-5c9110734af2",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        112
+      ],
+      "id": "32503f38-95bf-4571-87cd-f9ffcaef4695",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Q8Yd17oPt9Zz94kH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "info@ay-tea.de",
+        "toEmail": "owner@example.com",
+        "subject": "=Neue Google-Bewertung ({{ $('Webhook').item.json.body.rating }}★) von {{ $('Webhook').item.json.body.author }}",
+        "emailFormat": "text",
+        "text": "=Neue Bewertung eingegangen:\n\nVon: {{ $('Webhook').item.json.body.author }}\nSterne: {{ $('Webhook').item.json.body.rating }}\nDatum: {{ $('Webhook').item.json.body.date }}\n\nText der Bewertung:\n{{ $('Webhook').item.json.body.text }}\n\n---\n\nVORGESCHLAGENE ANTWORT (KI-generiert, bitte vor dem Posten pruefen):\n\n{{ $json.text }}\n\n---\nAutomatisch erstellt von AY-TEA",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        768,
+        -96
+      ],
+      "id": "09d64eef-c740-47fc-8d66-41dbc5f6b281",
+      "name": "Send an Email",
+      "webhookId": "6243edc6-444e-40a9-87dc-ccdf1474e415",
+      "credentials": {
+        "smtp": {
+          "id": "5vKib82WHb5DtQPz",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "81bd2d8f-2582-4e78-b296-0c2acf57720a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a190602bbcc1bdbfaf135ba37e599583b942b9e3aa61bf63c90254be9097db53"
+  },
+  "nodeGroups": [],
+  "id": "CZv2U702nxVNAbGk",
+  "tags": []
+}
