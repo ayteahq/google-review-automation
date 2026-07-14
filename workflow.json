@@ -108,6 +108,40 @@
           "name": "SMTP account"
         }
       }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Du bist Assistent für einen Restaurantbesitzer. Schreibe eine kurze, herzliche Antwort auf die folgende positive Google-Bewertung.\n\nRegeln:\n- Auf Deutsch, per Sie\n- Maximal 2 Sätze\n- Ton: dankbar, persönlich, nicht überschwänglich\n- Keine Standardfloskeln, keine Werbung\n- Sprich den Kunden mit Namen an\n- Gib nur die fertige Antwort aus, ohne Vorwort oder Erklärung\n\nBewertung von: {{ $json.body.author }}\nSterne: {{ $json.body.rating }}\nText: {{ $json.body.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        464,
+        144
+      ],
+      "id": "0c391006-680d-4b4c-8b46-524291a395fe",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        352
+      ],
+      "id": "ace5ee3c-be6f-4fda-8433-a07165af52df",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Q8Yd17oPt9Zz94kH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -128,6 +162,13 @@
         [
           {
             "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain1",
             "type": "main",
             "index": 0
           }
@@ -155,6 +196,28 @@
           }
         ]
       ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -163,7 +226,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "81bd2d8f-2582-4e78-b296-0c2acf57720a",
+  "versionId": "9debce9a-3016-4658-b63c-44b790207111",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "a190602bbcc1bdbfaf135ba37e599583b942b9e3aa61bf63c90254be9097db53"
